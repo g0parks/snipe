@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SNIPE — Ask for what you want. Get it cheap.</title>
-  <meta name="description" content="Tell SNIPE what you want. It searches local classifieds and auctions, compares against eBay solds, negotiates with sellers, and dispatches an Uber Courier to your door." />
+  <title>SNIPE — Parker's Autonomous Curio &amp; Alpha Collector</title>
+  <meta name="description" content="SNIPE learns what you're into from your local projects and agents, vacuums every classified and auction around Utah, surfaces weird deals and high-alpha finds, and goes and gets them." />
   <meta name="color-scheme" content="light" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2319382c'/><circle cx='16' cy='16' r='7.5' fill='none' stroke='%23ffffff' stroke-width='2'/><path d='M16 5v4M16 23v4M5 16h4M23 16h4' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/><circle cx='16' cy='16' r='2' fill='%23a7f3d0'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,15 +17,18 @@
   <!-- Aerie-style Top Navigation -->
   <header class="nav">
     <div class="container nav-inner">
-      <a class="brand" href="#top">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round">
-            <circle cx="12" cy="12" r="6" />
-            <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
-          </svg>
-        </span>
-        <span>SNIPE</span>
-      </a>
+      <div class="nav-left">
+        <a class="brand" href="#top">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="6" />
+              <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+            </svg>
+          </span>
+          <span>SNIPE</span>
+        </a>
+        <span class="profile-chip">Demoing on Parker's profile · Park City, UT</span>
+      </div>
 
       <div class="nav-right">
         <button type="button" class="nav-btn" id="pauseBtn" aria-label="Pause demo">
@@ -48,336 +51,170 @@
 
   <main id="top" class="page-main">
     <div class="container">
-      <!-- Clean Editorial Header -->
+      <!-- Clean First-Person Editorial Framing -->
       <section class="intro">
-        <h1>Tell it what you want. It goes out and gets it cheap.</h1>
+        <h1>A superhuman collector for everything I'm into.</h1>
         <p class="intro-sub">
-          SNIPE searches local classifieds and auctions, verifies against eBay solds, negotiates with the seller, and sends an Uber Courier to your door.
+          Instead of typing search queries, SNIPE connects to my local agents and projects, vacuums every classified and auction across Utah, surfaces weird deals and high-alpha finds in a personal feed — and when I want one, goes and gets it.
         </p>
       </section>
 
-      <!-- Aerie-style Two-Pane Animated Product Demo -->
-      <section class="demo-shell" aria-label="Live SNIPE product walkthrough">
-        <!-- LEFT: Clean Personal Thread (You <-> SNIPE) -->
-        <div class="phone-card">
-          <div class="phone-head">
-            <div class="phone-avatar" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round">
-                <circle cx="12" cy="12" r="5.8" />
-                <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
-              </svg>
+      <!-- Aerie Two-Pane Magic Show -->
+      <section class="magic-grid" aria-label="SNIPE personal curio feed and autonomous acquisition demo">
+        <!-- LEFT PANE: Synced Context + Mass Collection Firehose -->
+        <aside class="left-col">
+          <!-- Context / Taste Graph Card -->
+          <div class="card context-card">
+            <div class="card-head">
+              <span class="kicker">INGESTED FROM MY AGENTS &amp; PROJECTS</span>
+              <span class="sync-badge"><span class="sync-dot" aria-hidden="true"></span>Synced</span>
             </div>
-            <div class="phone-title-wrap">
-              <div class="phone-title">SNIPE</div>
-              <div class="phone-sub" id="phoneSub">Park City · Always-on buyer</div>
+            <div class="interest-cloud" id="interestCloud">
+              <span class="interest-pill" data-tag="sdr">SDR · TX/RX</span>
+              <span class="interest-pill" data-tag="audi">Audi A4</span>
+              <span class="interest-pill" data-tag="homelab">Homelab &amp; Compute</span>
+              <span class="interest-pill" data-tag="ski">Moment Skis</span>
+              <span class="interest-pill" data-tag="moto">Moto &amp; Sled</span>
+              <span class="interest-pill" data-tag="electronics">Hobby Electronics</span>
+              <span class="interest-pill is-wild" data-tag="wildcard">Wildcard Alpha</span>
             </div>
-            <span class="phone-pill" id="phonePill">Ready</span>
+            <p class="context-foot">
+              Reads active notes, garage &amp; gear list, plus an always-on eye for underpriced wildcards.
+            </p>
           </div>
 
-          <div class="phone-thread" id="phoneThread">
-            <div class="thread-day">Today · 2:10 PM</div>
-            <!-- Bubbles injected cleanly by app.js -->
-          </div>
-
-          <!-- Typing bubble -->
-          <div class="phone-typing-wrap" id="phoneTyping" hidden>
-            <span class="typing-bubble"><i></i><i></i><i></i></span>
-          </div>
-
-          <!-- Minimal Composer Bar -->
-          <div class="phone-composer">
-            <div class="composer-input" id="composerInput">
-              <span id="composerText" class="composer-placeholder">Message SNIPE...</span>
-              <span class="composer-caret" id="composerCaret" aria-hidden="true" hidden></span>
+          <!-- Mass Collection Firehose Card -->
+          <div class="card firehose-card">
+            <div class="card-head">
+              <span class="kicker">MASS COLLECTION · SCRAPE EVERYTHING</span>
+              <span class="counter-pill tabular" id="ingestCounter">14,210 today</span>
             </div>
-            <span class="composer-send" id="composerSend" aria-hidden="true">
-              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M8 12.5V3.5M4 7.5L8 3.5l4 4" />
-              </svg>
-            </span>
-          </div>
-        </div>
 
-        <!-- RIGHT: Clean Focused Story Stage (One Clear Beat at a Time) -->
-        <div class="stage-card">
-          <!-- Step Navigation Pills -->
-          <div class="stage-top">
-            <div class="step-pills" role="tablist" aria-label="Demo steps">
-              <button type="button" class="step-pill is-active" data-stage="0" role="tab" aria-selected="true">
-                <span class="step-num">1</span> Search
+            <div class="venue-strip" aria-label="Connected venues">
+              <span class="v-dot"><i></i>KSL</span>
+              <span class="v-dot"><i></i>FB</span>
+              <span class="v-dot"><i></i>Craigslist</span>
+              <span class="v-dot"><i></i>CWS</span>
+              <span class="v-dot"><i></i>GovDeals</span>
+            </div>
+
+            <div class="firehose-stream" id="firehoseStream" aria-live="off"></div>
+          </div>
+        </aside>
+
+        <!-- RIGHT PANE: Curio Feed <-> Live Acquisition Stage -->
+        <div class="card main-stage">
+          <div class="stage-bar">
+            <div class="mode-tabs" role="tablist" aria-label="SNIPE view">
+              <button type="button" class="mode-tab is-active" id="tabFeed" role="tab" aria-selected="true">
+                Curio Feed <span class="tab-count tabular" id="feedCount">0</span>
               </button>
-              <button type="button" class="step-pill" data-stage="1" role="tab" aria-selected="false">
-                <span class="step-num">2</span> Compare
-              </button>
-              <button type="button" class="step-pill" data-stage="2" role="tab" aria-selected="false">
-                <span class="step-num">3</span> Negotiate
-              </button>
-              <button type="button" class="step-pill" data-stage="3" role="tab" aria-selected="false">
-                <span class="step-num">4</span> Courier
+              <button type="button" class="mode-tab" id="tabAcquire" role="tab" aria-selected="false">
+                Live Acquisition
               </button>
             </div>
-            <span class="stage-query-tag" id="stageTag">M-series Macs · 50 mi</span>
+            <span class="stage-hint" id="stageHint">Click any find to watch SNIPE go get it</span>
           </div>
 
-          <!-- Clean Stage Body: Swaps smoothly between 4 focused scenes -->
-          <div class="stage-body">
-            <!-- SCENE 0: Search & Discovery -->
-            <div class="scene is-active" id="scene-0">
-              <div class="scene-head">
-                <span class="scene-kicker">SEARCHING LOCAL MARKETPLACES &amp; AUCTIONS</span>
-                <h2>Scanning 4 sources around Park City</h2>
-              </div>
-
-              <div class="search-pills-row" id="searchQueryPills">
-                <span class="q-pill">"M2 Max"</span>
-                <span class="q-pill">"M3 Pro 36GB"</span>
-                <span class="q-pill">"Mac Studio 64GB"</span>
-                <span class="q-pill">"MacBook Pro M2"</span>
-              </div>
-
-              <div class="venue-grid" id="venueGrid">
-                <div class="venue-tile" data-venue="ksl">
-                  <div class="venue-top">
-                    <span class="venue-name">KSL Classifieds</span>
-                    <span class="venue-badge" data-vbadge>Queued</span>
-                  </div>
-                  <div class="venue-track"><div class="venue-fill" data-vfill></div></div>
-                </div>
-                <div class="venue-tile" data-venue="fb">
-                  <div class="venue-top">
-                    <span class="venue-name">Facebook Marketplace</span>
-                    <span class="venue-badge" data-vbadge>Queued</span>
-                  </div>
-                  <div class="venue-track"><div class="venue-fill" data-vfill></div></div>
-                </div>
-                <div class="venue-tile" data-venue="cl">
-                  <div class="venue-top">
-                    <span class="venue-name">Craigslist SLC</span>
-                    <span class="venue-badge" data-vbadge>Queued</span>
-                  </div>
-                  <div class="venue-track"><div class="venue-fill" data-vfill></div></div>
-                </div>
-                <div class="venue-tile" data-venue="cws">
-                  <div class="venue-top">
-                    <span class="venue-name">CWS Auctions</span>
-                    <span class="venue-badge" data-vbadge>Queued</span>
-                  </div>
-                  <div class="venue-track"><div class="venue-fill" data-vfill></div></div>
-                </div>
-              </div>
-
-              <div class="results-list" id="resultsList">
-                <div class="result-row is-dim" id="res-1">
-                  <div class="result-info">
-                    <div class="result-title">MacBook Pro 16" M3 Pro · 36GB</div>
-                    <div class="result-meta">FB Marketplace · Draper · Over target price</div>
-                  </div>
-                  <div class="result-right">
-                    <span class="result-price tabular">$2,150</span>
-                    <span class="tag tag-muted">Skipped</span>
-                  </div>
-                </div>
-                <div class="result-row is-dim" id="res-2">
-                  <div class="result-info">
-                    <div class="result-title">MacBook Pro M2 Max Brand New Sealed</div>
-                    <div class="result-meta">FB Marketplace · Stock photo detected</div>
-                  </div>
-                  <div class="result-right">
-                    <span class="result-price tabular">$900</span>
-                    <span class="tag tag-warn">Filtered</span>
-                  </div>
-                </div>
-                <div class="result-row is-winner" id="res-3">
-                  <div class="result-info">
-                    <div class="result-title">Apple Mac Studio M2 Max · 64GB / 1TB</div>
-                    <div class="result-meta">KSL Classifieds · Sugar House (26 mi) · Posted 12m ago</div>
-                  </div>
-                  <div class="result-right">
-                    <span class="result-price tabular">$1,450</span>
-                    <span class="tag tag-ok">Standout deal</span>
-                  </div>
-                </div>
-              </div>
+          <div class="stage-viewport">
+            <!-- VIEW A: Personal Curio & Alpha Feed -->
+            <div class="view-pane is-active" id="viewFeed">
+              <div class="curio-grid" id="curioGrid"></div>
             </div>
 
-            <!-- SCENE 1: Compare & Verify (eBay Sold Grounding) -->
-            <div class="scene" id="scene-1">
-              <div class="scene-head">
-                <span class="scene-kicker">PRICE GROUNDING &amp; PHOTO VERIFICATION</span>
-                <h2>$690 under eBay solds before negotiating</h2>
+            <!-- VIEW B: Live Acquisition (Visit Link -> eBay Ground -> Negotiate/Bid -> Courier) -->
+            <div class="view-pane" id="viewAcquire">
+              <div class="acq-top">
+                <button type="button" class="back-btn" id="backToFeed">&larr; Back to feed</button>
+                <div class="acq-badges">
+                  <span class="acq-tag" id="acqTag">SDR · TX/RX</span>
+                  <span class="acq-venue" id="acqVenue">KSL · Midvale</span>
+                </div>
               </div>
 
-              <div class="compare-hero">
-                <div class="item-spotlight">
-                  <div class="item-art" aria-hidden="true">
-                    <svg viewBox="0 0 180 110" width="144" height="88" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <rect x="26" y="24" width="128" height="66" rx="14" fill="#eef0ec" stroke="#c8cdc7" stroke-width="1.6"/>
-                      <rect x="30" y="28" width="120" height="58" rx="11" fill="#f8f9f7"/>
-                      <rect x="44" y="64" width="22" height="5" rx="2.5" fill="#19382c"/>
-                      <rect x="72" y="64" width="12" height="5" rx="2.5" fill="#767c78"/>
-                      <rect x="88" y="64" width="12" height="5" rx="2.5" fill="#767c78"/>
-                      <circle cx="132" cy="66.5" r="2.2" fill="#10b981"/>
-                      <ellipse cx="90" cy="95" rx="54" ry="4" fill="#131514" opacity="0.06"/>
-                    </svg>
-                  </div>
-                  <div class="item-copy">
-                    <div class="item-name">Mac Studio M2 Max</div>
-                    <div class="item-spec">64GB Unified Memory · 1TB SSD</div>
-                    <div class="verify-pills">
-                      <span class="v-pill" id="vp-1">✓ Spec confirmed from photos</span>
-                      <span class="v-pill" id="vp-2">✓ Original photos · clean seller</span>
+              <div class="acq-hero">
+                <div class="acq-art" id="acqArt" aria-hidden="true"></div>
+                <div class="acq-hero-copy">
+                  <h2 id="acqTitle">Ettus USRP B210 + RF Antenna Lot</h2>
+                  <p id="acqWhy">Buried in a listing titled "Box of old ham radio stuff" — photo inspection identified the B210 transceiver board.</p>
+                  <div class="acq-bars">
+                    <div class="mini-bar-row">
+                      <span>Market / eBay Solds</span>
+                      <div class="mini-track"><div class="mini-fill is-ref" id="acqBarRef"></div></div>
+                      <strong class="tabular" id="acqRefVal">$1,150</strong>
+                    </div>
+                    <div class="mini-bar-row">
+                      <span id="acqDealLabel">Target All-In</span>
+                      <div class="mini-track"><div class="mini-fill is-pine" id="acqBarDeal"></div></div>
+                      <strong class="tabular is-pine" id="acqDealVal">$194</strong>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div class="bar-compare">
-                <div class="bar-row" id="bar-ebay">
-                  <div class="bar-meta">
-                    <span>eBay Sold Average (last 30 days)</span>
-                    <strong class="tabular">$2,140</strong>
+              <!-- Split: Outreach / Auction Tape + Execution & Courier -->
+              <div class="acq-columns">
+                <div class="acq-box">
+                  <div class="acq-box-head">
+                    <span id="acqChatTitle">MESSAGES SENT TO SELLER</span>
+                    <span class="acq-box-status" id="acqChatStatus">Drafting...</span>
                   </div>
-                  <div class="bar-track">
-                    <div class="bar-fill is-neutral" data-width="100%"></div>
-                  </div>
+                  <div class="acq-chat" id="acqChat"></div>
                 </div>
-                <div class="bar-row" id="bar-ask">
-                  <div class="bar-meta">
-                    <span>KSL Asking Price</span>
-                    <strong class="tabular">$1,450</strong>
-                  </div>
-                  <div class="bar-track">
-                    <div class="bar-fill is-amber" data-width="68%"></div>
-                  </div>
-                </div>
-                <div class="bar-row" id="bar-target">
-                  <div class="bar-meta">
-                    <span>Target Offer + Uber Courier</span>
-                    <strong class="tabular is-pine" id="targetBarPrice">$1,314</strong>
-                  </div>
-                  <div class="bar-track">
-                    <div class="bar-fill is-pine" data-width="61%"></div>
-                  </div>
-                </div>
-              </div>
 
-              <div class="comps-strip" id="compsStrip">
-                <div class="comp-chip"><span>eBay Sold · 3d ago</span><strong class="tabular">$2,190</strong></div>
-                <div class="comp-chip"><span>eBay Sold · 7d ago</span><strong class="tabular">$2,080</strong></div>
-                <div class="comp-chip"><span>eBay Sold · 12d ago</span><strong class="tabular">$2,150</strong></div>
-              </div>
-            </div>
-
-            <!-- SCENE 2: Messages Sent (Agent <-> Seller) -->
-            <div class="scene" id="scene-2">
-              <div class="scene-head">
-                <span class="scene-kicker">OUTREACH &amp; NEGOTIATION · KSL MESSAGES</span>
-                <h2>Verifying details and closing at $1,280</h2>
-              </div>
-
-              <div class="seller-chat" id="sellerChat">
-                <div class="s-msg is-out" id="sm-1">
-                  <div class="s-who">SNIPE · to Devon (KSL Seller)</div>
-                  <div class="s-bubble">Hey Devon — interested in the Mac Studio. Mind sending a quick photo of About This Mac showing 64GB and confirming Find My is off?</div>
-                </div>
-                <div class="s-msg is-in" id="sm-2">
-                  <div class="s-who">Devon · Seller</div>
-                  <div class="s-bubble">
-                    Sure thing — here it is. Used on a desk for a year, spotless.
-                    <div class="s-proof">✓ 64GB M2 Max &amp; Find My OFF verified</div>
+                <div class="acq-box acq-exec-box">
+                  <div class="acq-box-head">
+                    <span id="acqExecTitle">APPROVAL &amp; DISPATCH</span>
+                    <span class="acq-box-status tabular" id="acqEta">Standing by</span>
                   </div>
-                </div>
-                <div class="s-msg is-out" id="sm-3">
-                  <div class="s-who">SNIPE</div>
-                  <div class="s-bubble">Looks super clean. I can pay $1,250 instant Venmo today and have an Uber Courier pick it up at your door.</div>
-                </div>
-                <div class="s-msg is-in" id="sm-4">
-                  <div class="s-who">Devon · Seller</div>
-                  <div class="s-bubble">Lowest I'd go is $1,300 — paid over $2,600 for it.</div>
-                </div>
-                <div class="s-msg is-out" id="sm-5">
-                  <div class="s-who">SNIPE</div>
-                  <div class="s-bubble">Meet at $1,280? Funds hit instantly at pickup and my courier is 12 min away.</div>
-                </div>
-                <div class="s-msg is-in" id="sm-6">
-                  <div class="s-who">Devon · Seller</div>
-                  <div class="s-bubble">Deal at $1,280. Ready whenever they get here.</div>
-                </div>
-              </div>
-            </div>
 
-            <!-- SCENE 3: Uber Courier Dispatch & Delivery Outcome -->
-            <div class="scene" id="scene-3">
-              <div class="scene-head">
-                <span class="scene-kicker">FULFILLMENT &amp; VERIFIED HANDOFF</span>
-                <h2>Picked up, verified, and on the way to your door</h2>
-              </div>
+                  <!-- 1-Tap Approval -->
+                  <div class="acq-approve" id="acqApprove">
+                    <div class="acq-approve-line" id="acqApproveLine">Locked $160 + $34 Uber Courier = $194 all-in</div>
+                    <button type="button" class="go-btn" id="goGetBtn">
+                      <span id="goGetText">Go get it · $194</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </button>
+                  </div>
 
-              <div class="courier-card">
-                <div class="courier-top">
-                  <div class="courier-driver">
-                    <span class="driver-avatar" aria-hidden="true">MT</span>
-                    <div>
-                      <div class="driver-name">Marcus T. · Uber Courier</div>
-                      <div class="driver-sub">4.98★ · Sugar House &rarr; Park City</div>
+                  <!-- Courier / Fulfillment Milestones -->
+                  <div class="acq-route" id="acqRoute">
+                    <span class="r-city" id="rOrigin">Midvale</span>
+                    <div class="r-line" aria-hidden="true">
+                      <svg viewBox="0 0 180 22" preserveAspectRatio="none">
+                        <path d="M4 16 Q 60 15, 96 7 T 176 10" class="r-bg" />
+                        <path d="M4 16 Q 60 15, 96 7 T 176 10" class="r-fg" id="rFg" />
+                      </svg>
+                      <span class="r-pin" id="rPin"></span>
                     </div>
+                    <span class="r-city is-pc">Park City</span>
                   </div>
-                  <span class="eta-badge tabular" id="courierEta">Assigning...</span>
-                </div>
 
-                <!-- Minimalist Vector Route Map -->
-                <div class="route-box">
-                  <span class="route-pt">Sugar House</span>
-                  <div class="route-track-wrap" aria-hidden="true">
-                    <svg viewBox="0 0 260 32" class="route-svg" preserveAspectRatio="none">
-                      <path d="M6 24 C 72 24, 118 8, 174 10 S 228 16, 254 12" class="route-bg" />
-                      <path d="M6 24 C 72 24, 118 8, 174 10 S 228 16, 254 12" class="route-fg" id="routeFg" />
-                    </svg>
-                    <span class="route-pin" id="routePin"></span>
-                  </div>
-                  <span class="route-pt is-home">Park City</span>
-                </div>
+                  <div class="acq-steps" id="acqSteps"></div>
 
-                <div class="milestones" id="milestones">
-                  <div class="m-row" id="ms-1">
-                    <span class="m-check" aria-hidden="true">1</span>
-                    <span>Pickup photo matched Mac Studio serial &amp; clean casing</span>
-                  </div>
-                  <div class="m-row" id="ms-2">
-                    <span class="m-check" aria-hidden="true">2</span>
-                    <span>4-digit handoff PIN verified · $1,280 Venmo released to Devon</span>
-                  </div>
-                  <div class="m-row" id="ms-3">
-                    <span class="m-check" aria-hidden="true">3</span>
-                    <span>En route up I-80 E to Park City · ETA 28 min</span>
+                  <div class="acq-outcome" id="acqOutcome">
+                    <span id="acqOutcomeText">Acquired for $194 all-in</span>
+                    <strong class="tabular" id="acqOutcomeSave">Saved $956</strong>
                   </div>
                 </div>
-              </div>
-
-              <!-- Final Outcome Summary Banner -->
-              <div class="outcome-banner" id="outcomeBanner">
-                <div>
-                  <div class="outcome-k">ACQUIRED · MAC STUDIO M2 MAX (64GB)</div>
-                  <div class="outcome-v tabular">$1,314 all-in <span class="outcome-sub">($1,280 item + $34 courier)</span></div>
-                </div>
-                <div class="outcome-pill tabular">Saved $826</div>
               </div>
             </div>
           </div>
 
-          <!-- Aerie-style Live Status Footer -->
+          <!-- Aerie Live Status Footer -->
           <div class="status-footer is-busy" id="statusFooter">
             <div class="status-left">
               <span class="status-dot" aria-hidden="true"></span>
-              <span class="status-msg" id="statusMsg">Waiting for your request...</span>
+              <span class="status-msg" id="statusMsg">Vacuuming local classifieds &amp; auctions across Utah...</span>
             </div>
-            <span class="status-right tabular" id="statusRight">Step 1 of 4</span>
+            <span class="status-right tabular" id="statusRight">Always-on</span>
           </div>
         </div>
       </section>
     </div>
   </main>
 
+  <script src="curios.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
