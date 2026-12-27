@@ -1,111 +1,52 @@
 /* ==========================================================================
-   SNIPE — Ambient GSAP-Choreographed Live Demo Engine
-   Auto-loops seamlessly through all 3 scenarios, supports instant preset
-   switching, real 1-tap approval clicks, pause/resume, and reduced-motion.
+   SNIPE — Aerie-Style Clean Product Walkthrough (M-Series Macs)
+   Smooth ambient loop: Ask -> Search -> Compare -> Negotiate -> Courier
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  var scenarios = window.SNIPE_SCENARIOS || [];
-  if (!scenarios.length) return;
-
   var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* DOM refs */
-  var presetButtons = Array.prototype.slice.call(document.querySelectorAll('.preset-pill'));
-  var pipeSteps = Array.prototype.slice.call(document.querySelectorAll('.pipe-step'));
+  /* Controls */
   var pauseBtn = document.getElementById('pauseBtn');
   var pauseLabel = document.getElementById('pauseLabel');
-  var iconPause = pauseBtn.querySelector('.icon-pause');
-  var iconPlay = pauseBtn.querySelector('.icon-play');
+  var icPause = pauseBtn.querySelector('.ic-pause');
+  var icPlay = pauseBtn.querySelector('.ic-play');
+  var replayBtn = document.getElementById('replayBtn');
+  var stepPills = Array.prototype.slice.call(document.querySelectorAll('.step-pill'));
 
-  var intentPanel = document.getElementById('intentPanel');
-  var sweepPanel = document.getElementById('sweepPanel');
-  var intelPanel = document.getElementById('intelPanel');
-  var execPanel = document.getElementById('execPanel');
+  /* Left Phone Thread */
+  var phoneSub = document.getElementById('phoneSub');
+  var phonePill = document.getElementById('phonePill');
+  var phoneThread = document.getElementById('phoneThread');
+  var phoneTyping = document.getElementById('phoneTyping');
+  var composerText = document.getElementById('composerText');
+  var composerCaret = document.getElementById('composerCaret');
+  var composerSend = document.getElementById('composerSend');
 
-  var modeBadge = document.getElementById('modeBadge');
-  var queryText = document.getElementById('queryText');
-  var queryCaret = document.getElementById('queryCaret');
-  var planChips = document.getElementById('planChips');
-
-  var sweepCount = document.getElementById('sweepCount');
-  var sourceList = document.getElementById('sourceList');
-  var funnelStats = document.getElementById('funnelStats');
-  var candidateFeed = document.getElementById('candidateFeed');
-
-  var visionStatus = document.getElementById('visionStatus');
-  var visionCanvas = document.getElementById('visionCanvas');
-  var visionArt = document.getElementById('visionArt');
-  var scanBeam = document.getElementById('scanBeam');
-  var visionBoxes = document.getElementById('visionBoxes');
-  var visionHudTl = document.getElementById('visionHudTl');
-  var visionHudBr = document.getElementById('visionHudBr');
-  var visionFindings = document.getElementById('visionFindings');
-
-  var compMedian = document.getElementById('compMedian');
-  var meterRange = document.getElementById('meterRange');
-  var markerAsk = document.getElementById('markerAsk');
-  var markerDeal = document.getElementById('markerDeal');
-  var markerComp = document.getElementById('markerComp');
-  var markerAskLabel = document.getElementById('markerAskLabel');
-  var markerDealLabel = document.getElementById('markerDealLabel');
-  var markerCompLabel = document.getElementById('markerCompLabel');
-  var compRows = document.getElementById('compRows');
-  var allInVal = document.getElementById('allInVal');
-  var spreadLabel = document.getElementById('spreadLabel');
-  var spreadVal = document.getElementById('spreadVal');
-
-  var execTitle = document.getElementById('execTitle');
-  var execMeta = document.getElementById('execMeta');
-  var threadList = document.getElementById('threadList');
-  var typingIndicator = document.getElementById('typingIndicator');
-  var typingWho = document.getElementById('typingWho');
-
-  var deckStandby = document.getElementById('deckStandby');
-  var guardrailSub = document.getElementById('guardrailSub');
-  var deckApprove = document.getElementById('deckApprove');
-  var approveSaving = document.getElementById('approveSaving');
-  var approveSummary = document.getElementById('approveSummary');
-  var approveBreakdown = document.getElementById('approveBreakdown');
-  var approveBtn = document.getElementById('approveBtn');
-  var approveBtnText = document.getElementById('approveBtnText');
-  var tapRipple = document.getElementById('tapRipple');
-  var syntheticCursor = document.getElementById('syntheticCursor');
-
-  var deckDispatch = document.getElementById('deckDispatch');
-  var dispatchBadge = document.getElementById('dispatchBadge');
-  var dispatchEta = document.getElementById('dispatchEta');
-  var dispatchSteps = document.getElementById('dispatchSteps');
-  var routeOrigin = document.getElementById('routeOrigin');
-  var routePath = document.getElementById('routePath');
-  var routeDot = document.getElementById('routeDot');
-
+  /* Right Stage Scenes */
+  var scenes = [
+    document.getElementById('scene-0'),
+    document.getElementById('scene-1'),
+    document.getElementById('scene-2'),
+    document.getElementById('scene-3')
+  ];
   var statusFooter = document.getElementById('statusFooter');
-  var statusText = document.getElementById('statusText');
-  var statusElapsed = document.getElementById('statusElapsed');
-  var statusOutcome = document.getElementById('statusOutcome');
+  var statusMsg = document.getElementById('statusMsg');
+  var statusRight = document.getElementById('statusRight');
 
-  /* Runtime state */
-  var currentIndex = 0;
   var runId = 0;
   var isPaused = false;
   var pauseResolvers = [];
-  var approveEarlyResolver = null;
-  var progressTween = null;
+  var approveResolver = null;
 
-  /* Pause-aware wait */
   function wait(ms, rid) {
     return new Promise(function (resolve) {
-      var remaining = ms;
+      var left = ms;
       var last = performance.now();
-
       function tick(now) {
-        if (rid !== runId) {
-          resolve(false);
-          return;
-        }
+        if (rid !== runId) { resolve(false); return; }
         if (isPaused) {
           pauseResolvers.push(function () {
             last = performance.now();
@@ -113,15 +54,11 @@
           });
           return;
         }
-        remaining -= (now - last);
+        left -= (now - last);
         last = now;
-        if (remaining <= 0) {
-          resolve(true);
-          return;
-        }
+        if (left <= 0) { resolve(true); return; }
         requestAnimationFrame(tick);
       }
-
       requestAnimationFrame(tick);
     });
   }
@@ -130,15 +67,10 @@
     isPaused = next;
     pauseLabel.textContent = isPaused ? 'Play' : 'Pause';
     pauseBtn.setAttribute('aria-label', isPaused ? 'Resume demo' : 'Pause demo');
-    iconPause.hidden = isPaused;
-    iconPlay.hidden = !isPaused;
-    if (progressTween) {
-      if (isPaused) progressTween.pause();
-      else progressTween.resume();
-    }
+    icPause.hidden = isPaused;
+    icPlay.hidden = !isPaused;
     if (!isPaused) {
-      var list = pauseResolvers.splice(0, pauseResolvers.length);
-      list.forEach(function (fn) { fn(); });
+      pauseResolvers.splice(0, pauseResolvers.length).forEach(function (fn) { fn(); });
     }
   }
 
@@ -146,590 +78,401 @@
     setPaused(!isPaused);
   });
 
-  /* Helpers */
-  function setStep(activeIdx) {
-    pipeSteps.forEach(function (el, idx) {
-      el.classList.remove('is-active', 'is-done');
-      if (idx < activeIdx) el.classList.add('is-done');
-      else if (idx === activeIdx) el.classList.add('is-active');
+  function showScene(idx) {
+    scenes.forEach(function (el, i) {
+      var active = i === idx;
+      el.classList.toggle('is-active', active);
+      if (active && window.gsap && !prefersReduced) {
+        gsap.fromTo(el, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.34, ease: 'power2.out' });
+      }
+    });
+    stepPills.forEach(function (pill, i) {
+      pill.classList.toggle('is-active', i === idx);
+      pill.classList.toggle('is-done', i < idx);
+      pill.setAttribute('aria-selected', i === idx ? 'true' : 'false');
     });
   }
 
-  function highlightPanel(target) {
-    [intentPanel, sweepPanel, intelPanel, execPanel].forEach(function (p) {
-      p.classList.toggle('is-highlighted', p === target);
-    });
-  }
-
-  function setDeck(mode) {
-    deckStandby.classList.toggle('is-active', mode === 'standby');
-    deckApprove.classList.toggle('is-active', mode === 'approve');
-    deckDispatch.classList.toggle('is-active', mode === 'dispatch');
-  }
-
-  function setStatus(busy, text, outcome) {
+  function setFooter(busy, text, right) {
     statusFooter.classList.toggle('is-busy', busy);
-    statusFooter.classList.toggle('is-done', !busy);
-    statusText.textContent = text;
-    if (outcome) statusOutcome.textContent = outcome;
+    statusMsg.textContent = text;
+    if (right) statusRight.textContent = right;
   }
 
-  function flashValue(el) {
-    el.classList.remove('val-flash');
-    void el.offsetWidth;
-    el.classList.add('val-flash');
-  }
-
-  function animateIn(el, props) {
+  function animIn(el, opts) {
+    if (!el) return;
     if (window.gsap && !prefersReduced) {
-      gsap.to(el, Object.assign({ opacity: 1, x: 0, y: 0, scale: 1, duration: 0.36, ease: 'power2.out' }, props || {}));
+      gsap.to(el, Object.assign({ opacity: 1, y: 0, x: 0, duration: 0.34, ease: 'power2.out' }, opts || {}));
     } else {
       el.style.opacity = '1';
       el.style.transform = 'none';
     }
   }
 
-  function setActivePresetUI(idx) {
-    presetButtons.forEach(function (btn, i) {
-      var active = i === idx;
-      btn.classList.toggle('is-active', active);
-      var bar = btn.querySelector('.preset-progress');
-      if (bar) bar.style.width = '0%';
+  function addPhoneBubble(who, html) {
+    var div = document.createElement('div');
+    div.className = 'p-msg ' + (who === 'user' ? 'is-user' : 'is-snipe');
+    div.innerHTML = html;
+    phoneThread.appendChild(div);
+    animIn(div, { duration: 0.3 });
+    phoneThread.scrollTop = phoneThread.scrollHeight;
+    return div;
+  }
+
+  async function showSnipeTyping(ms, rid) {
+    phoneTyping.hidden = false;
+    phoneThread.scrollTop = phoneThread.scrollHeight;
+    var ok = await wait(ms, rid);
+    phoneTyping.hidden = true;
+    return ok;
+  }
+
+  function resetAll() {
+    approveResolver = null;
+    phoneThread.innerHTML = '<div class="thread-day">Today · 2:10 PM</div>';
+    phoneTyping.hidden = true;
+    phonePill.textContent = 'Ready';
+    phoneSub.textContent = 'Park City · Always-on buyer';
+    composerText.textContent = 'Message SNIPE...';
+    composerText.className = 'composer-placeholder';
+    composerCaret.hidden = true;
+    composerSend.classList.remove('is-ready');
+
+    /* Reset Scene 0 */
+    document.querySelectorAll('#searchQueryPills .q-pill').forEach(function (el) {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(4px)';
     });
-  }
+    document.querySelectorAll('#venueGrid .venue-tile').forEach(function (tile) {
+      tile.classList.remove('is-scanning', 'is-hit');
+      tile.querySelector('[data-vbadge]').textContent = 'Queued';
+      tile.querySelector('[data-vfill]').style.width = '0%';
+    });
+    ['res-1', 'res-2', 'res-3'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { el.style.opacity = '0'; el.style.transform = 'translateY(6px)'; }
+    });
 
-  function startPresetProgress(idx, totalSec) {
-    if (progressTween) {
-      progressTween.kill();
-      progressTween = null;
-    }
-    var bar = presetButtons[idx] && presetButtons[idx].querySelector('.preset-progress');
-    if (!bar || prefersReduced) return;
-    if (window.gsap) {
-      progressTween = gsap.fromTo(bar, { width: '0%' }, { width: '100%', duration: totalSec, ease: 'none' });
-      if (isPaused) progressTween.pause();
-    }
-  }
+    /* Reset Scene 1 */
+    ['vp-1', 'vp-2'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { el.style.opacity = '0'; el.style.transform = 'translateY(4px)'; }
+    });
+    document.querySelectorAll('#scene-1 .bar-fill').forEach(function (bar) {
+      bar.style.width = '0%';
+    });
+    document.querySelectorAll('#compsStrip .comp-chip').forEach(function (c) {
+      c.style.opacity = '0';
+      c.style.transform = 'translateY(4px)';
+    });
 
-  /* Reset stage for a scenario */
-  function resetStage(s) {
-    approveEarlyResolver = null;
-    setStep(0);
-    highlightPanel(intentPanel);
-    setDeck('standby');
+    /* Reset Scene 2 */
+    ['sm-1', 'sm-2', 'sm-3', 'sm-4', 'sm-5', 'sm-6'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { el.style.opacity = '0'; el.style.transform = 'translateY(7px)'; }
+    });
 
-    modeBadge.textContent = s.modeLabel;
-    modeBadge.className = 'mode-badge' + (s.modeClass ? ' ' + s.modeClass : '');
-    queryText.textContent = '';
-    queryCaret.classList.remove('is-typing');
-    planChips.innerHTML = '';
-
-    sweepCount.textContent = '0 indexed';
-    funnelStats.textContent = 'Scanning...';
-    sourceList.innerHTML = s.sources.map(function (src) {
-      return (
-        '<div class="source-row" data-src="' + src.id + '">' +
-          '<div class="source-name">' + src.name + ' <span class="source-tag">' + src.tag + '</span></div>' +
-          '<div class="source-status tabular">Queued</div>' +
-          '<div class="source-bar"><div class="source-bar-fill"></div></div>' +
-        '</div>'
-      );
-    }).join('');
-    candidateFeed.innerHTML = '';
-
-    visionStatus.textContent = 'Standby';
-    visionCanvas.classList.remove('is-loaded');
-    visionArt.innerHTML = s.vision.artSvg;
-    visionBoxes.innerHTML = '';
-    visionHudTl.textContent = s.vision.hudTl;
-    visionHudBr.textContent = 'FORENSICS · STANDBY';
-    visionHudBr.classList.remove('is-ok');
-    visionFindings.innerHTML = '';
-    if (window.gsap) gsap.set(scanBeam, { opacity: 0, y: 0 });
-
-    compMedian.textContent = '—';
-    meterRange.style.width = '0%';
-    markerAsk.style.opacity = '0';
-    markerDeal.style.opacity = '0';
-    markerComp.style.opacity = '0';
-    compRows.innerHTML = '';
-    allInVal.textContent = '—';
-    spreadLabel.textContent = s.grounding.spreadLabel;
-    spreadVal.textContent = '—';
-
-    execTitle.textContent = s.execTitle;
-    execMeta.textContent = 'Standby';
-    threadList.innerHTML = '';
-    typingIndicator.hidden = true;
-
-    guardrailSub.textContent = s.guardrailSub;
-    approveSaving.textContent = s.checkpoint.saving;
-    approveSummary.textContent = s.checkpoint.summary;
-    approveBreakdown.textContent = s.checkpoint.breakdown;
-    approveBtnText.textContent = s.checkpoint.buttonText;
-    approveBtn.classList.remove('is-pressed');
-    if (window.gsap) {
-      gsap.set(syntheticCursor, { opacity: 0, x: 24, y: 18 });
-      gsap.set(tapRipple, { opacity: 0, scale: 0 });
-    }
-
-    dispatchBadge.textContent = s.dispatch.badge;
-    dispatchEta.textContent = 'Dispatching...';
-    routeOrigin.textContent = s.dispatch.origin;
-    dispatchSteps.innerHTML = s.dispatch.steps.map(function (step, i) {
-      return (
-        '<div class="d-step" data-dstep="' + i + '">' +
-          '<span class="d-step-icon" aria-hidden="true">' + (i + 1) + '</span>' +
-          '<span>' + step + '</span>' +
-        '</div>'
-      );
-    }).join('');
-    routePath.style.strokeDashoffset = '240';
-    routeDot.style.opacity = '0';
-    routeDot.style.left = '2%';
-    routeDot.style.top = '68%';
-
-    statusElapsed.textContent = 'ELAPSED 00:00';
-    setStatus(true, 'Initializing ' + s.modeLabel.toLowerCase() + '...', 'STARTING');
-  }
-
-  /* Render static completed snapshot when prefers-reduced-motion is active */
-  function renderStaticFinal(s) {
-    resetStage(s);
-    setStep(6);
-    queryText.textContent = s.query;
-    planChips.innerHTML = s.planChips.map(function (c) {
-      return '<span class="plan-chip" style="opacity:1;transform:none"><strong>' + c.k + '</strong> ' + c.v + '</span>';
-    }).join('');
-    sweepCount.textContent = s.totalIndexed;
-    funnelStats.textContent = s.totalRejected;
-    s.sources.forEach(function (src) {
-      var row = sourceList.querySelector('[data-src="' + src.id + '"]');
+    /* Reset Scene 3 */
+    document.getElementById('courierEta').textContent = 'Assigning...';
+    var routeFg = document.getElementById('routeFg');
+    var routePin = document.getElementById('routePin');
+    routeFg.style.strokeDashoffset = '280';
+    routePin.style.opacity = '0';
+    routePin.style.left = '2%';
+    routePin.style.top = '74%';
+    ['ms-1', 'ms-2', 'ms-3'].forEach(function (id, i) {
+      var row = document.getElementById(id);
       if (!row) return;
-      row.classList.add(src.hit.indexOf('match') >= 0 || src.hit.indexOf('ALPHA') >= 0 || src.hit.indexOf('LOT') >= 0 ? 'is-hit' : '');
-      row.querySelector('.source-status').textContent = src.hit;
-      row.querySelector('.source-bar-fill').style.width = '100%';
+      row.classList.remove('is-active', 'is-done');
+      row.querySelector('.m-check').textContent = String(i + 1);
     });
-    s.candidates.forEach(appendCandidateStatic);
-    visionCanvas.classList.add('is-loaded');
-    visionStatus.textContent = 'Verified';
-    visionHudBr.textContent = s.vision.hudBrOk;
-    visionHudBr.classList.add('is-ok');
-    s.vision.boxes.forEach(function (b) {
-      var div = createVisionBox(b);
-      div.style.opacity = '1';
-      div.style.transform = 'none';
-      visionBoxes.appendChild(div);
+    var banner = document.getElementById('outcomeBanner');
+    banner.style.opacity = '0';
+    banner.style.transform = 'translateY(6px)';
+
+    showScene(0);
+    setFooter(true, 'Waiting for your request...', 'Step 1 of 4');
+  }
+
+  /* Reduced-motion static summary */
+  function renderStatic() {
+    resetAll();
+    addPhoneBubble('user', 'Find me a good deal on an M-series MacBook Pro or Mac Studio (32GB+ RAM) near Park City.');
+    addPhoneBubble('snipe', 'On it — searching KSL, FB Marketplace, Craigslist, and CWS Auctions.');
+    addPhoneBubble('snipe', 'Found a <strong>Mac Studio M2 Max (64GB / 1TB)</strong> on KSL for $1,450 ($690 under eBay solds). Messaging the seller now.');
+    addPhoneBubble('snipe', 'Locked it at <strong>$1,280</strong> + $34 Uber Courier. Marcus picked it up, verified the serial, and is 28 min away.');
+    phonePill.textContent = 'En route';
+    showScene(3);
+    stepPills.forEach(function (p) { p.classList.add('is-done'); p.classList.remove('is-active'); });
+    stepPills[3].classList.add('is-active');
+    document.getElementById('courierEta').textContent = 'ETA 28 min';
+    document.getElementById('routeFg').style.strokeDashoffset = '0';
+    var pin = document.getElementById('routePin');
+    pin.style.opacity = '1';
+    pin.style.left = '94%';
+    pin.style.top = '40%';
+    ['ms-1', 'ms-2', 'ms-3'].forEach(function (id) {
+      var r = document.getElementById(id);
+      r.classList.add('is-done');
+      r.querySelector('.m-check').textContent = '✓';
     });
-    s.vision.findings.forEach(function (f) {
-      var el = createFinding(f);
-      el.style.opacity = '1';
-      el.style.transform = 'none';
-      visionFindings.appendChild(el);
-    });
-    populateGrounding(s.grounding, true);
-    s.messages.forEach(function (m) {
-      var el = createMessage(m);
-      el.style.opacity = '1';
-      el.style.transform = 'none';
-      threadList.appendChild(el);
-    });
-    if (s.bids) {
-      s.bids.forEach(function (b) {
-        var el = createBidRow(b);
-        el.style.opacity = '1';
-        el.style.transform = 'none';
-        threadList.appendChild(el);
-      });
-    }
-    execMeta.textContent = 'Closed';
-    setDeck('dispatch');
-    dispatchEta.textContent = s.dispatch.etaLive;
-    Array.prototype.forEach.call(dispatchSteps.children, function (row) {
-      row.classList.add('is-done');
-      row.querySelector('.d-step-icon').textContent = '✓';
-    });
-    routePath.style.strokeDashoffset = '0';
-    routeDot.style.opacity = '1';
-    routeDot.style.left = '96%';
-    routeDot.style.top = '46%';
-    statusElapsed.textContent = 'ELAPSED ' + s.elapsed;
-    setStatus(false, s.dispatch.steps[s.dispatch.steps.length - 1], s.finalOutcome);
+    var banner = document.getElementById('outcomeBanner');
+    banner.style.opacity = '1';
+    banner.style.transform = 'none';
+    setFooter(false, 'Mac Studio M2 Max acquired for $1,314 all-in · Saved $826', 'Completed');
   }
 
-  function createCandidate(c) {
-    var div = document.createElement('div');
-    div.className = 'cand-card ' + (c.status === 'winner' ? 'is-winner' : 'is-rejected');
-    div.innerHTML =
-      '<div class="cand-top">' +
-        '<span class="cand-venue">' + c.venue + '</span>' +
-        '<span class="cand-badge ' + (c.status === 'winner' ? 'is-lock' : 'is-drop') + '">' + c.badge + '</span>' +
-      '</div>' +
-      '<div class="cand-title">' + c.title + '</div>' +
-      '<div class="cand-meta"><span>' + c.meta + '</span><span class="cand-price tabular">' + c.price + '</span></div>';
-    return div;
-  }
-
-  function appendCandidateStatic(c) {
-    var el = createCandidate(c);
-    el.style.opacity = c.status === 'winner' ? '1' : '0.52';
-    el.style.transform = 'none';
-    candidateFeed.appendChild(el);
-  }
-
-  function createVisionBox(b) {
-    var box = document.createElement('div');
-    box.className = 'v-box' + (b.tagPos === 'bottom' ? ' is-tag-bottom' : '');
-    box.style.left = b.left;
-    box.style.top = b.top;
-    box.style.width = b.width;
-    box.style.height = b.height;
-    box.innerHTML = '<span class="v-box-tag">' + b.label + '</span>';
-    return box;
-  }
-
-  function createFinding(f) {
-    var row = document.createElement('div');
-    row.className = 'v-finding';
-    row.innerHTML = '<span class="v-finding-id">[' + f.id + ']</span><span>' + f.html + '</span>';
-    return row;
-  }
-
-  function createMessage(m) {
-    var div = document.createElement('div');
-    div.className = 'msg ' + (m.who === 'agent' ? 'is-agent' : 'is-seller');
-    div.innerHTML =
-      '<div class="msg-head"><span>' + m.sender + '</span><span>' + m.time + '</span></div>' +
-      '<div>' + m.text + '</div>' +
-      (m.proof ? '<div class="msg-proof">' + m.proof + '</div>' : '');
-    return div;
-  }
-
-  function createBidRow(b) {
-    var div = document.createElement('div');
-    div.className = 'bid-row ' + (b.style || '');
-    div.innerHTML =
-      '<span class="bid-clock tabular">' + b.clock + '</span>' +
-      '<span>' + b.who + '</span>' +
-      '<span class="bid-amt tabular">' + b.amt + '</span>';
-    return div;
-  }
-
-  function populateGrounding(g, isFinal) {
-    compMedian.textContent = g.median;
-    meterRange.style.left = g.rangeLeft + '%';
-    meterRange.style.width = g.rangeWidth + '%';
-
-    markerAsk.style.left = g.askPct + '%';
-    markerAskLabel.textContent = g.askLabel;
-    markerAsk.style.opacity = '1';
-
-    markerComp.style.left = g.compPct + '%';
-    markerCompLabel.textContent = g.compLabel;
-    markerComp.style.opacity = '1';
-
-    markerDeal.style.left = (isFinal ? g.dealFinalPct : g.dealInitialPct) + '%';
-    markerDealLabel.textContent = isFinal ? g.dealFinalLabel : g.dealInitialLabel;
-    markerDeal.style.opacity = '1';
-
-    compRows.innerHTML = '';
-    g.comps.forEach(function (c) {
-      var row = document.createElement('div');
-      row.className = 'comp-row';
-      if (isFinal) {
-        row.style.opacity = '1';
-        row.style.transform = 'none';
-      }
-      row.innerHTML =
-        '<span class="comp-title">' + c.title + '</span>' +
-        '<span class="comp-date">' + c.date + '</span>' +
-        '<span class="comp-price tabular">' + c.price + '</span>';
-      compRows.appendChild(row);
-    });
-
-    allInVal.textContent = isFinal ? g.finalAllIn : g.initialAllIn;
-    spreadVal.textContent = isFinal ? g.finalSpread : g.initialSpread;
-  }
-
-  /* Main Choreographed Run */
-  async function runScenario(idx) {
+  /* Main Choreographed Walkthrough */
+  async function runDemo(startAtScene) {
     var rid = ++runId;
-    currentIndex = idx;
-    var s = scenarios[idx];
-    setActivePresetUI(idx);
-
     if (prefersReduced) {
-      renderStaticFinal(s);
+      renderStatic();
       return;
     }
 
-    resetStage(s);
-    startPresetProgress(idx, 24.5);
+    resetAll();
+
+    var promptStr = 'Find me a good deal on an M-series Mac (32GB+ RAM) near Park City.';
 
     /* --------------------------------------------------------------------
-       STAGE 01 & 02 · QUERY / TRIGGER & SEARCH DESIGN
+       STEP 1 · ASK & SEARCH
        -------------------------------------------------------------------- */
-    setStep(0);
-    highlightPanel(intentPanel);
-    setStatus(true, 'Parsing intent & generating multi-venue search plan...', 'PLANNING');
-    queryCaret.classList.add('is-typing');
+    if (!startAtScene) {
+      composerText.className = '';
+      composerText.textContent = '';
+      composerCaret.hidden = false;
+      composerSend.classList.add('is-ready');
 
-    var chars = s.query.split('');
-    var chunkSize = 3;
-    for (var c = 0; c < chars.length; c += chunkSize) {
-      queryText.textContent += chars.slice(c, c + chunkSize).join('');
-      if (!(await wait(24, rid))) return;
-    }
-    queryCaret.classList.remove('is-typing');
+      for (var i = 0; i < promptStr.length; i += 3) {
+        composerText.textContent += promptStr.slice(i, i + 3);
+        if (!(await wait(24, rid))) return;
+      }
+      if (!(await wait(240, rid))) return;
 
-    setStep(1);
-    statusElapsed.textContent = 'ELAPSED 00:08';
-    for (var p = 0; p < s.planChips.length; p++) {
-      var chip = document.createElement('span');
-      chip.className = 'plan-chip';
-      chip.innerHTML = '<strong>' + s.planChips[p].k + '</strong> ' + s.planChips[p].v;
-      planChips.appendChild(chip);
-      animateIn(chip, { duration: 0.3 });
-      if (!(await wait(230, rid))) return;
+      composerCaret.hidden = true;
+      composerText.textContent = 'Message SNIPE...';
+      composerText.className = 'composer-placeholder';
+      composerSend.classList.remove('is-ready');
+      addPhoneBubble('user', promptStr);
+      phonePill.textContent = 'Searching';
+
+      if (!(await showSnipeTyping(620, rid))) return;
+      addPhoneBubble('snipe', 'On it. Searching KSL, Facebook Marketplace, Craigslist, and CWS Auctions around Park City.');
+    } else {
+      addPhoneBubble('user', promptStr);
+      addPhoneBubble('snipe', 'On it. Searching KSL, Facebook Marketplace, Craigslist, and CWS Auctions around Park City.');
     }
-    if (!(await wait(380, rid))) return;
+
+    if (!startAtScene || startAtScene === 0) {
+      showScene(0);
+      setFooter(true, 'Generating search queries & sweeping 4 local sources...', 'Step 1 of 4');
+
+      var qPills = Array.prototype.slice.call(document.querySelectorAll('#searchQueryPills .q-pill'));
+      for (var q = 0; q < qPills.length; q++) {
+        animIn(qPills[q], { duration: 0.25 });
+        if (!(await wait(140, rid))) return;
+      }
+
+      var venues = [
+        { id: 'ksl', label: '1 standout · $1,450', hit: true },
+        { id: 'fb', label: '2 filtered out', hit: false },
+        { id: 'cl', label: '0 under target', hit: false },
+        { id: 'cws', label: 'No M-series lots', hit: false }
+      ];
+
+      venues.forEach(function (v, idx) {
+        var tile = document.querySelector('[data-venue="' + v.id + '"]');
+        tile.classList.add('is-scanning');
+        tile.querySelector('[data-vbadge]').textContent = 'Scanning...';
+        tile.querySelector('[data-vfill]').style.width = (45 + idx * 12) + '%';
+      });
+      if (!(await wait(650, rid))) return;
+
+      for (var vi = 0; vi < venues.length; vi++) {
+        var v = venues[vi];
+        var tile = document.querySelector('[data-venue="' + v.id + '"]');
+        tile.classList.remove('is-scanning');
+        if (v.hit) tile.classList.add('is-hit');
+        tile.querySelector('[data-vbadge]').textContent = v.label;
+        tile.querySelector('[data-vfill]').style.width = '100%';
+        if (!(await wait(240, rid))) return;
+      }
+
+      animIn(document.getElementById('res-1'), { opacity: 0.62, duration: 0.3 });
+      if (!(await wait(240, rid))) return;
+      animIn(document.getElementById('res-2'), { opacity: 0.62, duration: 0.3 });
+      if (!(await wait(260, rid))) return;
+      animIn(document.getElementById('res-3'), { opacity: 1, duration: 0.36 });
+      setFooter(false, 'Standout deal found on KSL: Mac Studio M2 Max (64GB) for $1,450', 'Step 1 of 4');
+      if (!(await wait(1150, rid))) return;
+    }
 
     /* --------------------------------------------------------------------
-       STAGE 03 · PARALLEL SOURCE SWEEP & FUNNEL
+       STEP 2 · COMPARE & VERIFY (EBAY SOLDS)
        -------------------------------------------------------------------- */
-    setStep(2);
-    highlightPanel(sweepPanel);
-    setStatus(true, 'Sweeping KSL, FB Marketplace, Craigslist & CWS Auctions in parallel...', 'SWEEPING');
-    statusElapsed.textContent = 'ELAPSED 00:42';
+    if (!startAtScene || startAtScene <= 1) {
+      showScene(1);
+      phonePill.textContent = 'Comparing';
+      setFooter(true, 'Checking listing photos & comparing against 30-day eBay solds...', 'Step 2 of 4');
 
-    var runningCount = 0;
-    s.sources.forEach(function (src, i) {
-      var row = sourceList.querySelector('[data-src="' + src.id + '"]');
-      if (!row) return;
-      row.classList.add('is-scanning');
-      row.querySelector('.source-status').textContent = 'Scanning...';
-      row.querySelector('.source-bar-fill').style.width = (42 + i * 11) + '%';
+      if (!(await wait(260, rid))) return;
+      animIn(document.getElementById('vp-1'), { duration: 0.3 });
+      if (!(await wait(220, rid))) return;
+      animIn(document.getElementById('vp-2'), { duration: 0.3 });
+
+      var bars = Array.prototype.slice.call(document.querySelectorAll('#scene-1 .bar-fill'));
+      for (var bi = 0; bi < bars.length; bi++) {
+        bars[bi].style.width = bars[bi].getAttribute('data-width');
+        if (!(await wait(260, rid))) return;
+      }
+
+      var comps = Array.prototype.slice.call(document.querySelectorAll('#compsStrip .comp-chip'));
+      for (var ci = 0; ci < comps.length; ci++) {
+        animIn(comps[ci], { duration: 0.25 });
+        if (!(await wait(160, rid))) return;
+      }
+
+      if (!(await showSnipeTyping(550, rid))) return;
+      addPhoneBubble('snipe', 'Found a <strong>Mac Studio M2 Max (64GB / 1TB)</strong> in Sugar House for <strong>$1,450</strong> — eBay solds average $2,140. Messaging the seller to verify and negotiate.');
+      setFooter(false, 'Verified $690 below eBay sold average · Opening seller negotiation', 'Step 2 of 4');
+      if (!(await wait(1250, rid))) return;
+    } else {
+      addPhoneBubble('snipe', 'Found a <strong>Mac Studio M2 Max (64GB / 1TB)</strong> in Sugar House for <strong>$1,450</strong> — eBay solds average $2,140.');
+    }
+
+    /* --------------------------------------------------------------------
+       STEP 3 · MESSAGES SENT (NEGOTIATION)
+       -------------------------------------------------------------------- */
+    if (!startAtScene || startAtScene <= 2) {
+      showScene(2);
+      phonePill.textContent = 'Negotiating';
+      setFooter(true, 'Messaging Devon on KSL · Verifying specs & negotiating price...', 'Step 3 of 4');
+
+      var chat = document.getElementById('sellerChat');
+      var msgs = ['sm-1', 'sm-2', 'sm-3', 'sm-4', 'sm-5', 'sm-6'];
+      for (var mi = 0; mi < msgs.length; mi++) {
+        var el = document.getElementById(msgs[mi]);
+        animIn(el, { duration: 0.34 });
+        chat.scrollTop = chat.scrollHeight;
+        if (!(await wait(mi === 1 ? 1050 : 880, rid))) return;
+      }
+
+      setFooter(false, 'Seller accepted $1,280 with instant Venmo & doorstep pickup', 'Step 3 of 4');
+      if (!(await wait(650, rid))) return;
+    }
+
+    /* --------------------------------------------------------------------
+       1-TAP APPROVAL CARD IN PHONE THREAD
+       -------------------------------------------------------------------- */
+    phonePill.textContent = 'Ready to buy';
+    if (!(await showSnipeTyping(480, rid))) return;
+
+    var card = document.createElement('div');
+    card.className = 'approve-card';
+    card.innerHTML =
+      '<div class="approve-card-top">' +
+        '<span class="approve-card-label">DEAL LOCKED · READY TO BUY</span>' +
+        '<span class="approve-card-save tabular">Save $826</span>' +
+      '</div>' +
+      '<div class="approve-card-title">Mac Studio M2 Max · 64GB / 1TB</div>' +
+      '<div class="approve-card-sub tabular">$1,280 negotiated + $34 Uber Courier = <strong>$1,314 total</strong></div>' +
+      '<button type="button" class="approve-cta" id="liveApproveBtn">Approve &amp; Send Courier &rarr;</button>';
+    phoneThread.appendChild(card);
+    animIn(card, { duration: 0.34 });
+    phoneThread.scrollTop = phoneThread.scrollHeight;
+    setFooter(true, 'Locked at $1,280 · Tap Approve to pay & dispatch Uber Courier', 'Awaiting 1-tap OK');
+
+    var btn = card.querySelector('#liveApproveBtn');
+    btn.addEventListener('click', function () {
+      if (approveResolver) approveResolver();
     });
 
-    if (!(await wait(620, rid))) return;
-
-    for (var si = 0; si < s.sources.length; si++) {
-      var src = s.sources[si];
-      var row = sourceList.querySelector('[data-src="' + src.id + '"]');
-      if (!row) continue;
-      runningCount += src.scanned;
-      sweepCount.textContent = runningCount + ' indexed';
-      row.classList.remove('is-scanning');
-      var isWinnerSrc = src.hit.indexOf('match') >= 0 || src.hit.indexOf('ALPHA') >= 0 || src.hit.indexOf('LOT') >= 0;
-      if (isWinnerSrc) row.classList.add('is-hit');
-      row.querySelector('.source-status').textContent = src.hit;
-      row.querySelector('.source-bar-fill').style.width = '100%';
-      if (!(await wait(260, rid))) return;
-    }
-
-    sweepCount.textContent = s.totalIndexed;
-    funnelStats.textContent = s.totalRejected;
-
-    for (var ci = 0; ci < s.candidates.length; ci++) {
-      var candEl = createCandidate(s.candidates[ci]);
-      candidateFeed.appendChild(candEl);
-      animateIn(candEl, { opacity: s.candidates[ci].status === 'winner' ? 1 : 0.52, duration: 0.34 });
-      if (!(await wait(320, rid))) return;
-    }
-    if (!(await wait(450, rid))) return;
-
-    /* --------------------------------------------------------------------
-       STAGE 04 · VISION FORENSICS & EBAY SOLD GROUNDING
-       -------------------------------------------------------------------- */
-    setStep(3);
-    highlightPanel(intelPanel);
-    visionStatus.textContent = 'Inspecting photos...';
-    visionCanvas.classList.add('is-loaded');
-    setStatus(true, 'Running vision forensics & grounding against 30-day eBay solds...', 'GROUNDING');
-    statusElapsed.textContent = 'ELAPSED 01:26';
-
-    if (window.gsap) {
-      gsap.fromTo(scanBeam, { opacity: 0.95, y: 0 }, { y: 158, duration: 1.05, ease: 'power1.inOut', onComplete: function () {
-        gsap.to(scanBeam, { opacity: 0, duration: 0.25 });
-      }});
-    }
-
-    if (!(await wait(320, rid))) return;
-
-    for (var bi = 0; bi < s.vision.boxes.length; bi++) {
-      var boxEl = createVisionBox(s.vision.boxes[bi]);
-      visionBoxes.appendChild(boxEl);
-      animateIn(boxEl, { duration: 0.28 });
-
-      var findEl = createFinding(s.vision.findings[bi]);
-      visionFindings.appendChild(findEl);
-      animateIn(findEl, { duration: 0.3 });
-      if (!(await wait(340, rid))) return;
-    }
-
-    visionStatus.textContent = 'Verified';
-    visionHudBr.textContent = s.vision.hudBrOk;
-    visionHudBr.classList.add('is-ok');
-
-    populateGrounding(s.grounding, false);
-    var compNodes = Array.prototype.slice.call(compRows.children);
-    for (var cri = 0; cri < compNodes.length; cri++) {
-      animateIn(compNodes[cri], { duration: 0.28 });
-      if (!(await wait(190, rid))) return;
-    }
-    flashValue(spreadVal);
-    if (!(await wait(520, rid))) return;
-
-    /* --------------------------------------------------------------------
-       STAGE 05 · LIVE MULTI-TURN NEGOTIATION / AUCTION SNIPE
-       -------------------------------------------------------------------- */
-    setStep(4);
-    highlightPanel(execPanel);
-    execMeta.textContent = s.threadType === 'auction' ? 'Live lot' : 'Negotiating';
-    setStatus(true, s.threadType === 'auction' ? 'Confirming CWS dock release & arming T-2s sniper bid...' : 'Outreach live — requesting serial proof & anchoring on eBay comps...', 'NEGOTIATING');
-    statusElapsed.textContent = 'ELAPSED 03:18';
-
-    for (var mi = 0; mi < s.messages.length; mi++) {
-      var m = s.messages[mi];
-      typingWho.textContent = m.who === 'agent' ? 'SNIPE drafting...' : (m.sender.split('·')[0].trim() + ' typing...');
-      typingIndicator.hidden = false;
-      if (!(await wait(560, rid))) return;
-      typingIndicator.hidden = true;
-
-      var msgEl = createMessage(m);
-      threadList.appendChild(msgEl);
-      animateIn(msgEl, { duration: 0.32 });
-      threadList.scrollTop = threadList.scrollHeight;
-      if (!(await wait(640, rid))) return;
-    }
-
-    if (s.bids && s.bids.length) {
-      execMeta.textContent = 'Closing · 00:00:08';
-      for (var k = 0; k < s.bids.length; k++) {
-        var bEl = createBidRow(s.bids[k]);
-        threadList.appendChild(bEl);
-        animateIn(bEl, { duration: 0.26 });
-        threadList.scrollTop = threadList.scrollHeight;
-        execMeta.textContent = k === s.bids.length - 1 ? 'LOT WON' : 'Closing · ' + s.bids[k].clock;
-        if (!(await wait(660, rid))) return;
-      }
-    }
-
-    /* Update Grounding Strip with final negotiated / won math */
-    markerDeal.style.left = s.grounding.dealFinalPct + '%';
-    markerDealLabel.textContent = s.grounding.dealFinalLabel;
-    allInVal.textContent = s.grounding.finalAllIn;
-    spreadVal.textContent = s.grounding.finalSpread;
-    flashValue(allInVal);
-    flashValue(spreadVal);
-    execMeta.textContent = 'Terms locked';
-
-    /* --------------------------------------------------------------------
-       HUMAN CHECKPOINT · 1-TAP APPROVAL (interactive or auto-tapped)
-       -------------------------------------------------------------------- */
-    setDeck('approve');
-    if (window.gsap) {
-      gsap.fromTo(deckApprove, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' });
-    }
-    setStatus(true, s.checkpoint.summary + ' · Ready for 1-tap approval', 'APPROVE TO CLOSE');
-    statusElapsed.textContent = 'ELAPSED ' + s.elapsed;
-
-    var clickedManually = await new Promise(function (resolve) {
-      var settled = false;
-      approveEarlyResolver = function () {
-        if (settled) return;
-        settled = true;
+    await new Promise(function (resolve) {
+      var done = false;
+      approveResolver = function () {
+        if (done) return;
+        done = true;
         resolve(true);
       };
-      wait(1750, rid).then(function (ok) {
-        if (settled) return;
-        settled = true;
-        resolve(ok ? false : null);
+      wait(2100, rid).then(function (ok) {
+        if (done) return;
+        done = true;
+        resolve(ok);
       });
     });
-    approveEarlyResolver = null;
-    if (clickedManually === null || rid !== runId) return;
+    approveResolver = null;
+    if (rid !== runId) return;
 
-    /* Animate synthetic cursor tap if visitor didn't click first */
-    if (!clickedManually && window.gsap) {
-      gsap.to(syntheticCursor, { opacity: 1, x: -6, y: -14, duration: 0.45, ease: 'power2.out' });
-      if (!(await wait(480, rid))) return;
-      approveBtn.classList.add('is-pressed');
-      gsap.fromTo(tapRipple, { opacity: 0.7, scale: 0.2 }, { opacity: 0, scale: 6, duration: 0.45, ease: 'power2.out' });
-      if (!(await wait(240, rid))) return;
-      approveBtn.classList.remove('is-pressed');
-      gsap.to(syntheticCursor, { opacity: 0, duration: 0.25 });
-      if (!(await wait(160, rid))) return;
-    } else {
-      approveBtn.classList.add('is-pressed');
-      if (!(await wait(180, rid))) return;
-      approveBtn.classList.remove('is-pressed');
-    }
+    btn.classList.add('is-tapped');
+    if (!(await wait(180, rid))) return;
+    btn.classList.remove('is-tapped');
+    btn.classList.add('is-done');
+    btn.textContent = '✓ Approved · Dispatching courier';
+    btn.disabled = true;
 
     /* --------------------------------------------------------------------
-       STAGE 06 · VERIFIED HANDOFF & UBER COURIER DISPATCH
+       STEP 4 · UBER COURIER DISPATCH & OUTCOME
        -------------------------------------------------------------------- */
-    setStep(5);
-    setDeck('dispatch');
-    if (window.gsap) {
-      gsap.fromTo(deckDispatch, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' });
-    }
-    setStatus(true, 'Dispatching Uber Courier & arming photo/PIN escrow release...', 'DISPATCHING');
+    showScene(3);
+    phonePill.textContent = 'En route';
+    setFooter(true, 'Dispatching Uber Courier to Sugar House for verified pickup...', 'Step 4 of 4');
 
-    var dSteps = Array.prototype.slice.call(dispatchSteps.children);
-    for (var di = 0; di < dSteps.length; di++) {
-      dSteps[di].classList.add('is-active');
-      if (di === 0) {
-        dispatchEta.textContent = 'Courier en route';
-        routeDot.style.opacity = '1';
+    var etaEl = document.getElementById('courierEta');
+    var routeFg = document.getElementById('routeFg');
+    var routePin = document.getElementById('routePin');
+    var msIds = ['ms-1', 'ms-2', 'ms-3'];
+
+    for (var k = 0; k < msIds.length; k++) {
+      var row = document.getElementById(msIds[k]);
+      row.classList.add('is-active');
+      if (k === 0) {
+        etaEl.textContent = 'At pickup';
+        routePin.style.opacity = '1';
       }
-      if (di === 2) {
-        dispatchEta.textContent = 'Funds released';
+      if (k === 1) {
+        etaEl.textContent = 'PIN verified';
       }
-      if (di === 3) {
-        dispatchEta.textContent = s.dispatch.etaLive;
+      if (k === 2) {
+        etaEl.textContent = 'ETA 28 min';
         if (window.gsap) {
-          gsap.to(routePath, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut' });
-          gsap.to(routeDot, { left: '94%', top: '46%', duration: 1.4, ease: 'power2.inOut' });
-        } else {
-          routePath.style.strokeDashoffset = '0';
-          routeDot.style.left = '94%';
+          gsap.to(routeFg, { strokeDashoffset: 0, duration: 1.5, ease: 'power2.inOut' });
+          gsap.to(routePin, { left: '94%', top: '40%', duration: 1.5, ease: 'power2.inOut' });
         }
       }
-      if (!(await wait(680, rid))) return;
-      dSteps[di].classList.remove('is-active');
-      dSteps[di].classList.add('is-done');
-      dSteps[di].querySelector('.d-step-icon').textContent = '✓';
+      if (!(await wait(880, rid))) return;
+      row.classList.remove('is-active');
+      row.classList.add('is-done');
+      row.querySelector('.m-check').textContent = '✓';
     }
 
-    setStep(6);
-    execMeta.textContent = 'En route';
-    setStatus(false, s.dispatch.steps[s.dispatch.steps.length - 1], s.finalOutcome);
+    animIn(document.getElementById('outcomeBanner'), { duration: 0.4 });
+    addPhoneBubble('snipe', 'Picked up & verified. Marcus (Uber Courier) is on I-80 E — arriving at your door in <strong>28 min</strong>.');
+    setFooter(false, 'Acquired Mac Studio M2 Max for $1,314 all-in · Saved $826 below market', 'Done');
 
-    /* Hold completed frame cleanly before looping to next preset */
-    if (!(await wait(3400, rid))) return;
-    runScenario((idx + 1) % scenarios.length);
+    /* Hold completed outcome cleanly before looping */
+    if (!(await wait(4400, rid))) return;
+    runDemo(0);
   }
 
-  /* Interactions: preset pills & manual 1-tap approval */
-  presetButtons.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var idx = Number(btn.getAttribute('data-preset')) || 0;
+  /* Step Pill Clicks & Replay */
+  stepPills.forEach(function (pill) {
+    pill.addEventListener('click', function () {
+      var target = Number(pill.getAttribute('data-stage')) || 0;
       if (isPaused) setPaused(false);
-      runScenario(idx);
+      runDemo(target);
     });
   });
 
-  approveBtn.addEventListener('click', function () {
-    if (approveEarlyResolver) approveEarlyResolver();
+  replayBtn.addEventListener('click', function () {
+    if (isPaused) setPaused(false);
+    runDemo(0);
   });
 
   window.addEventListener('resize', function () {
-    threadList.scrollTop = threadList.scrollHeight;
+    phoneThread.scrollTop = phoneThread.scrollHeight;
   });
 
-  /* Kick off immediately */
   window.addEventListener('load', function () {
-    runScenario(0);
+    runDemo(0);
   });
 })();
